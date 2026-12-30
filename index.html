@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Year 2027 Wishes</title>
+<meta name="description" content="Create a password-protected, animated New Year 2027 wish and share it with a link.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎆</text></svg>">
+<style>
+:root{
+  --ink:#1d1640;--muted:#665f85;--line:#e4def5;--card:#fff;
+  --a:#7c3aed;--b:#ec4899;--c:#f59e0b;--d:#06b6d4;
+  --grad:linear-gradient(120deg,#7c3aed,#ec4899 55%,#f59e0b);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Hind Siliguri","Kohinoor Bangla","Bangla Sangam MN","Nirmala UI",Vrinda,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:var(--font);color:var(--ink);line-height:1.6;min-height:100vh;
+  background:radial-gradient(circle at 10% 0%,#ffe4f3,transparent 45%),radial-gradient(circle at 100% 10%,#dbf4ff,transparent 45%),radial-gradient(circle at 50% 100%,#fff0cf,transparent 55%),#f8f6ff}
+button,input,textarea,a{font:inherit}
+button{cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--d);outline-offset:2px}
+
+header.top{display:flex;justify-content:space-between;align-items:center;max-width:980px;margin:auto;padding:16px}
+.logo{font-weight:800;font-size:1.1rem}
+.top-actions{display:flex;gap:10px;align-items:center}
+.icon-btn{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:800;transition:.2s}
+.icon-btn:hover{border-color:var(--a);transform:translateY(-2px)}
+
+main.dash{max-width:980px;margin:auto;padding:5vh 16px 48px;text-align:center}
+h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.2;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bn{margin-top:4px;font-size:1.15rem;color:var(--muted)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:700;background:#efeaff;transition:transform .2s,box-shadow .2s,filter .2s;text-decoration:none;color:var(--ink);display:inline-block}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px #4c1d9522}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.primary{background:var(--grad);color:#fff;text-shadow:0 1px 3px #0005}
+.btn.big{font-size:1.3rem;padding:20px 44px;border-radius:22px;margin:30px 0 40px;box-shadow:0 14px 34px #ec489955;animation:pulse 2.6s ease-in-out infinite}
+.btn.big:hover{filter:brightness(1.08);animation-play-state:paused}
+.btn.small{padding:7px 12px;font-size:.9rem;border-radius:10px}
+.btn.wide{width:100%;margin-top:14px}
+@keyframes pulse{50%{transform:scale(1.045)}}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tpl{position:relative;border:3px solid transparent;border-radius:20px;background:var(--card);overflow:hidden;box-shadow:0 6px 20px #4c1d9514;transition:transform .25s,box-shadow .25s,border-color .25s;text-align:center;border-bottom-color:var(--acc,#7c3aed)}
+.tpl:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 16px 30px #4c1d952a}
+.tpl canvas,.tpl .up{display:block;width:100%;height:110px}
+.tpl .up{display:grid;place-items:center;font-size:2.4rem;background:repeating-linear-gradient(45deg,#f3efff 0 12px,#fdf0f8 12px 24px)}
+.tpl span{display:block;padding:8px 4px;font-weight:700;font-size:.92rem}
+.tpl[aria-pressed="true"]{border-color:var(--acc,#7c3aed);box-shadow:0 0 0 3px #7c3aed33}
+.tpl[aria-pressed="true"]::after{content:"✓";position:absolute;top:6px;right:8px;width:26px;height:26px;border-radius:50%;background:#fff;color:#6d28d9;font-weight:900}
+
+dialog{border:0;border-radius:26px;padding:22px;width:min(560px,calc(100% - 24px));max-height:92vh;max-height:92dvh;margin:auto;color:var(--ink);box-shadow:0 30px 80px #1d164055;overflow:auto}
+dialog::backdrop{background:#1d164099;backdrop-filter:blur(4px)}
+dialog[open]{animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.97)}}
+dialog.drawer{margin:0 0 0 auto;height:100vh;height:100dvh;max-height:100dvh;width:min(440px,100%);border-radius:26px 0 0 26px}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.dhead h2{font-size:1.35rem}
+label{display:block;font-weight:700;margin:14px 0 5px;font-size:.95rem}
+input[type=text],input[type=password],input[type=email],textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfaff;color:var(--ink);font-size:16px;transition:border-color .2s,box-shadow .2s,transform .2s}
+textarea{resize:vertical;min-height:90px}
+input:hover,textarea:hover{border-color:#bda7f5}
+input:focus,textarea:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px #7c3aed26;transform:translateY(-1px);background:#fff}
+.pw{display:flex;gap:8px}
+.hint{font-size:.83rem;color:var(--muted);margin-top:5px}
+.note{font-size:.86rem;background:#fff7e0;border:1px solid #f7d98b;border-radius:12px;padding:9px 12px;margin-top:10px;color:#6b4a00}
+.err{color:#b91c1c;font-weight:700;min-height:1.4em;font-size:.92rem;margin-top:6px}
+#createDlg .grid{grid-template-columns:repeat(3,1fr);gap:10px}
+#createDlg .tpl canvas,#createDlg .tpl .up{height:80px}
+#preview{width:100%;max-height:220px;object-fit:contain;border-radius:14px;background:#0b0720;margin-top:10px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row>*{flex:1 1 130px;text-align:center}
+.linkbox{word-break:break-all;font-size:.75rem;background:#f4f1ff;border-radius:12px;padding:10px;max-height:80px;overflow:auto;margin-top:12px}
+
+.item{border-radius:18px;background:#fff;border:2px solid var(--line);border-left:8px solid var(--acc,#7c3aed);padding:12px 14px;margin-top:12px;transition:.2s}
+.item:hover{transform:translateX(-4px);box-shadow:0 8px 22px #4c1d9522}
+.item b{display:block;overflow-wrap:anywhere}
+.item p{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere}
+.item .row{gap:6px;margin-top:8px}
+.item .row>*{flex:0 0 auto}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1640;color:#fff;border-radius:12px;padding:10px 16px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+
+/* Gate and wish page */
+.screen{position:fixed;inset:0;overflow:auto;background:#07041a;color:#fff}
+.stage{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.center{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;text-align:center}
+.glass{width:min(420px,100%);background:#ffffff17;border:1px solid #ffffff3a;border-radius:26px;padding:26px 20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.glass input[type=password],.glass input[type=text]{text-align:center;font-size:1.25rem}
+.glass .hint{color:#d9d3f5}
+.glass .err{color:#ffb4c0}
+.shake{animation:shake .55s}
+@keyframes shake{10%,90%{transform:translateX(-4px)}20%,80%{transform:translateX(8px)}30%,50%,70%{transform:translateX(-14px) rotate(-1deg)}40%,60%{transform:translateX(14px) rotate(1deg)}}
+.falling{position:fixed;left:0;top:0;z-index:50;pointer-events:none;font-size:2rem;font-weight:800;white-space:pre}
+
+#wish .center{justify-content:space-between;gap:18px}
+.sentby{font-weight:700;background:#0008;border:1px solid #fff4;border-radius:999px;padding:8px 20px;overflow-wrap:anywhere;max-width:100%}
+.hero{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+.wish-title{font-size:clamp(2.6rem,11vw,6rem);font-weight:900;line-height:1.12;background:linear-gradient(90deg,#ffe27a,#ff7ac6,#8be9ff,#ffe27a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff7ac688);animation:shine 6s linear infinite,rise 1s ease-out}
+@keyframes shine{to{background-position:300% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.9)}}
+.wish-bn{font-size:clamp(1.2rem,5vw,1.9rem);text-shadow:0 2px 10px #000}
+.message{width:min(620px,100%);background:#0a0622b8;border:1px solid #ffffff38;border-radius:22px;padding:18px 20px;font-size:1.12rem;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise 1.4s ease-out}
+#media{width:min(720px,100%)}
+#media video,#media img{display:block;width:100%;max-height:48vh;object-fit:contain;border-radius:20px;box-shadow:0 0 40px #ff7ac655;background:#000}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+@media(max-width:640px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  #createDlg .grid{grid-template-columns:repeat(2,1fr)}
+  dialog{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){.btn.big,.wish-title,.message{animation:none}}
+</style>
+</head>
+<body>
+
+<noscript>Please enable JavaScript to use this app.</noscript>
+
+<div id="home" hidden>
+  <header class="top">
+    <div class="logo">🎆 Wish 2027</div>
+    <div class="top-actions">
+      <button class="btn small" id="historyBtn" hidden>📜 History</button>
+      <button class="icon-btn" id="profileBtn" aria-label="Profile: sign up or log in">👤</button>
+    </div>
+  </header>
+  <main class="dash">
+    <h1>Send a New Year 2027 wish</h1>
+    <p class="bn" lang="bn">শুভ নববর্ষ — প্রিয়জনকে শুভেচ্ছা পাঠান</p>
+    <button class="btn primary big" id="createNew">Create New +</button>
+    <div class="grid" id="homeTpls"></div>
+  </main>
+</div>
+
+<dialog id="createDlg" aria-labelledby="createTitle">
+  <div class="dhead"><h2 id="createTitle">Create your wish</h2><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <form id="createForm" novalidate>
+    <label for="fName">Your name</label>
+    <input type="text" id="fName" maxlength="60" autocomplete="name" placeholder="e.g. রিয়া / Riya">
+    <label for="fPass">Password</label>
+    <div class="pw">
+      <input type="password" id="fPass" maxlength="40" autocomplete="off" placeholder="Secret keyword">
+      <button type="button" class="icon-btn" data-eye="fPass" aria-label="Show or hide password">👁</button>
+    </div>
+    <p class="hint">At least 4 characters. It is case-sensitive. Tell it to your friend separately.</p>
+    <label for="fMsg">Any message from you <span class="hint">(optional)</span></label>
+    <textarea id="fMsg" maxlength="1000" placeholder="নতুন বছর খুব ভালো কাটুক!"></textarea>
+    <p class="hint" id="count">0 / 1000</p>
+    <label>Choose wishing template</label>
+    <div class="grid" id="formTpls"></div>
+    <input type="file" id="fFile" accept="video/*,image/*" hidden>
+    <div id="uploadBox" hidden>
+      <div id="previewBox"></div>
+      <button type="button" class="btn small" id="changeFile">Choose another file</button>
+      <p class="note">⚠️ Your upload stays in this browser only. It is <b>not</b> inside the link. On another device, the viewer sees an animated template instead.</p>
+    </div>
+    <p class="err" id="createErr" role="alert"></p>
+    <button class="btn primary wide" id="createSubmit">Create</button>
+  </form>
+  <div id="result" hidden>
+    <p><b>🎉 Your wish is ready!</b></p>
+    <p class="hint" id="savedNote"></p>
+    <div id="warnings"></div>
+    <div class="linkbox" id="linkBox"></div>
+    <div class="row">
+      <button class="btn" id="copyBtn">📋 Copy Link</button>
+      <button class="btn primary" id="shareBtn">📤 Share Link</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="openBtn">👀 Open wish</button>
+      <button class="btn" id="againBtn">Create another</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="authDlg" aria-labelledby="authTitle">
+  <div class="dhead"><h2 id="authTitle">Sign up / Log in</h2><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <p class="note">Demo sign-in only: accounts and history are saved in this browser (localStorage), not on a server. It is not real security, so don't reuse an important password. A backend is needed for true accounts.</p>
+  <form id="authForm" novalidate>
+    <label for="aEmail">Email</label>
+    <input type="email" id="aEmail" autocomplete="email">
+    <label for="aPass">Password</label>
+    <input type="password" id="aPass" autocomplete="current-password">
+    <p class="err" id="authErr" role="alert"></p>
+    <div class="row">
+      <button class="btn primary" value="login">Log in</button>
+      <button class="btn" value="signup">Sign up</button>
+    </div>
+  </form>
+  <div id="account" hidden>
+    <p>Logged in as <b id="who"></b></p>
+    <div class="row">
+      <button class="btn primary" id="accHistory">📜 History</button>
+      <button class="btn" id="logoutBtn">Log out</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="historyDlg" class="drawer" aria-labelledby="histTitle">
+  <div class="dhead"><h2 id="histTitle">Your wishes</h2><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <div id="historyList"></div>
+</dialog>
+
+<dialog id="shareDlg" aria-labelledby="shareTitle">
+  <div class="dhead"><h2 id="shareTitle">Share your wish</h2><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <div class="row">
+    <a class="btn" id="sWa" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn" id="sTg" target="_blank" rel="noopener">Telegram</a>
+    <a class="btn" id="sMail">Email</a>
+    <button class="btn primary" id="sCopy">Copy Link</button>
+  </div>
+</dialog>
+
+<section class="screen" id="gate" hidden>
+  <canvas class="stage" id="gateCanvas"></canvas>
+  <div class="center">
+    <form class="glass" id="gateForm" novalidate>
+      <div style="font-size:3rem">🔐</div>
+      <h2>A secret wish is waiting</h2>
+      <p class="hint" lang="bn">পাসওয়ার্ড দিয়ে শুভেচ্ছাটি খুলুন</p>
+      <label for="gPass">Enter password</label>
+      <div class="pw">
+        <input type="password" id="gPass" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" class="icon-btn" data-eye="gPass" aria-label="Show or hide password" style="color:#1d1640">👁</button>
+      </div>
+      <p class="err" id="gateErr" role="alert"></p>
+      <button class="btn primary wide" id="unlockBtn">Unlock ✨</button>
+      <p style="margin-top:14px"><a href="#" class="hint">Create your own wish</a></p>
+    </form>
+  </div>
+</section>
+
+<section class="screen" id="wish" hidden>
+  <canvas class="stage" id="wishCanvas"></canvas>
+  <div class="center">
+    <header class="sentby" id="sentBy"></header>
+    <div class="hero">
+      <div id="media" hidden></div>
+      <h1 class="wish-title">Happy New Year 2027</h1>
+      <p class="wish-bn" lang="bn">শুভ ইংরেজি নববর্ষ ২০২৭</p>
+      <div class="message" id="msg" hidden></div>
+      <p class="note" id="mediaNote" hidden></p>
+    </div>
+    <div class="foot">
+      <button class="btn small" id="soundBtn" hidden>🔊 Sound on</button>
+      <a class="btn small" href="#">Create your own wish +</a>
+    </div>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TEMPLATES = {
+  fireworks:{name:"Golden Fireworks", acc:"#f59e0b"},
+  aurora:{name:"Neon Aurora", acc:"#10b981"},
+  starlight:{name:"Starlight Wishes", acc:"#6366f1"},
+  confetti:{name:"Royal Confetti", acc:"#ec4899"}
+};
+const MAX_FILE = 50 * 1024 * 1024;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Storage (safe in private mode) ---------- */
+const memory = {};
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : (memory[k] ?? d); }catch{ return memory[k] ?? d; } },
+  set(k, v){ memory[k] = v; try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch{ return false; } },
+  del(k){ delete memory[k]; try{ localStorage.removeItem(k); }catch{} }
+};
+const mediaMemory = new Map();
+function idb(mode, run){
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("wish2027", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("media");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result, tx = db.transaction("media", mode), req = run(tx.objectStore("media"));
+      tx.oncomplete = () => { db.close(); resolve(req.result); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+async function saveMedia(id, file){
+  mediaMemory.set(id, file);
+  try{ await idb("readwrite", s => s.put(file, id)); return true; }catch{ return false; }
+}
+async function loadMedia(id){
+  if(mediaMemory.has(id)) return mediaMemory.get(id);
+  try{ return await idb("readonly", s => s.get(id)); }catch{ return null; }
+}
+
+/* ---------- Crypto ---------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const secure = () => !!(window.crypto && crypto.subtle);
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const toB64 = u8 => { let s = ""; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+const baseKey = pass => crypto.subtle.importKey("raw", enc.encode(pass.normalize("NFC")), "PBKDF2", false, ["deriveKey","deriveBits"]);
+const kdf = salt => ({name:"PBKDF2", salt, iterations:150000, hash:"SHA-256"});
+const aesKey = async (pass, salt) => crypto.subtle.deriveKey(kdf(salt), await baseKey(pass), {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+
+async function seal(data, pass){
+  const salt = rand(16), iv = rand(12);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, await aesKey(pass, salt), enc.encode(JSON.stringify(data))));
+  const out = new Uint8Array(29 + cipher.length);
+  out[0] = 1; out.set(salt, 1); out.set(iv, 17); out.set(cipher, 29);
+  return toB64(out);
+}
+async function unseal(token, pass){
+  const u = fromB64(token);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:u.slice(17,29)}, await aesKey(pass, u.slice(1,17)), u.slice(29));
+  return JSON.parse(dec.decode(plain));
+}
+function validToken(t){ try{ const u = fromB64(t); return u.length > 45 && u[0] === 1; }catch{ return false; } }
+async function hashPass(pass, salt){
+  return toB64(new Uint8Array(await crypto.subtle.deriveBits(kdf(salt), await baseKey(pass), 256)));
+}
+
+/* ---------- Canvas templates ---------- */
+const scenes = new Set();
+const R = (a, b) => a + Math.random() * (b - a);
+function createScene(canvas, type, mini){
+  const ctx = canvas.getContext("2d");
+  let w = 0, h = 0, t = 0, next = 0, parts = [], rockets = [], stars = [];
+  const colors = ["#ffd76a","#fff1bd","#ffae34","#ff7ac6","#8be9ff"];
+  const royal = ["#ffd700","#ec4899","#8b5cf6","#22d3ee","#34d399","#ffffff"];
+  const density = (mini ? .25 : 1) * (reduceMotion ? .4 : 1);
+
+  function resize(){
+    const r = canvas.getBoundingClientRect();
+    if(!r.width || !r.height) return false;
+    if(Math.round(r.width) === w && Math.round(r.height) === h) return true;
+    w = Math.round(r.width); h = Math.round(r.height);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle = "#07041a"; ctx.fillRect(0,0,w,h);
+    stars = Array.from({length:Math.ceil(170 * density)}, () => ({x:R(0,w), y:R(0,h), r:R(.4,1.8), p:R(0,6.3)}));
+    parts = []; rockets = [];
+    if(type === "confetti") parts = Array.from({length:Math.ceil(190 * density)}, () => confetto(R(-h,h)));
+    return true;
+  }
+  const confetto = y => ({x:R(0,w), y, vy:R(.8,2.4), s:R(5,11), a:R(0,6.3), va:R(-.12,.12), c:royal[Math.random()*royal.length|0]});
+  function dot(x,y,r,c,a){ ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x,y,r,0,6.3); ctx.fill(); ctx.globalAlpha = 1; }
+  function bg(top, bottom){
+    const g = ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,top); g.addColorStop(1,bottom);
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+  }
+  function twinkle(){ for(const s of stars) dot(s.x, s.y, s.r, "#fff", .35 + .65 * Math.abs(Math.sin(t*.02 + s.p))); }
+
+  const draw = {
+    fireworks(){
+      ctx.fillStyle = "rgba(7,4,26,.22)"; ctx.fillRect(0,0,w,h);
+      if(t >= next){
+        rockets.push({x:R(w*.12,w*.88), y:h, ty:R(h*.12,h*.5), c:colors[Math.random()*colors.length|0]});
+        next = t + (reduceMotion ? 90 : R(18,45));
+      }
+      ctx.globalCompositeOperation = "lighter";
+      rockets = rockets.filter(r => {
+        r.y -= Math.max(3, h*.012);
+        dot(r.x, r.y, mini ? 1.5 : 2.5, r.c, 1);
+        if(r.y > r.ty) return true;
+        const n = mini ? 30 : (reduceMotion ? 40 : 90), power = Math.min(w,h) * .011;
+        for(let i=0;i<n;i++){ const a = i/n*6.283, v = R(.35,1)*power;
+          parts.push({x:r.x, y:r.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, c:r.c}); }
+        return false;
+      });
+      parts = parts.filter(p => {
+        p.x += p.vx; p.y += p.vy; p.vx *= .975; p.vy = p.vy*.975 + (mini ? .012 : .045); p.life -= .013;
+        if(p.life <= 0) return false;
+        dot(p.x, p.y, mini ? 1.1 : 2.2, p.c, p.life); return true;
+      });
+      ctx.globalCompositeOperation = "source-over";
+    },
+    aurora(){
+      bg("#030b1f","#08152b"); twinkle();
+      ctx.globalCompositeOperation = "lighter";
+      ["#22ffa6","#22d3ee","#a855f7","#ff3d9a"].forEach((c,i) => {
+        const step = Math.max(6, w/90);
+        for(let x=0; x<=w; x+=step){
+          const y = h*(.18+i*.11) + Math.sin(x/w*6 + t*.012 + i*2)*h*.09 + Math.sin(x/w*13 - t*.02 + i)*h*.035;
+          const len = h*(.28 + .08*Math.sin(x/w*9 + t*.015 + i));
+          const g = ctx.createLinearGradient(0,y,0,y+len);
+          g.addColorStop(0,c+"00"); g.addColorStop(.2,c+"55"); g.addColorStop(1,c+"00");
+          ctx.fillStyle = g; ctx.fillRect(x,y,step+.5,len);
+        }
+      });
+      ctx.globalCompositeOperation = "source-over";
+    },
+    starlight(){
+      bg("#0a0628","#2a1457"); twinkle();
+      if(t >= next){
+        parts.push({x:R(0,w*.8), y:R(0,h*.5), v:R(5,9)*(mini?.4:1), life:1});
+        next = t + R(30,90);
+      }
+      parts = parts.filter(p => {
+        p.x += p.v; p.y += p.v*.45; p.life -= .014;
+        if(p.life <= 0) return false;
+        const g = ctx.createLinearGradient(p.x,p.y,p.x-p.v*14,p.y-p.v*6.3);
+        g.addColorStop(0,`rgba(255,255,255,${p.life})`); g.addColorStop(1,"rgba(160,140,255,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x-p.v*14,p.y-p.v*6.3); ctx.stroke();
+        return true;
+      });
+      for(let i=0;i<(mini?5:18);i++){
+        const x = (i*97.3)%w + Math.sin(t*.01+i)*14, y = h - ((t*(.3+(i%4)*.15) + i*131) % (h+20));
+        ctx.shadowColor = "#ffd76a"; ctx.shadowBlur = 14; dot(x,y,mini?1.5:3,"#ffe9a8",.9); ctx.shadowBlur = 0;
+      }
+    },
+    confetti(){
+      bg("#1b0536","#43103f");
+      const g = ctx.createRadialGradient(w/2,0,0,w/2,0,h);
+      g.addColorStop(0,"rgba(255,215,0,.28)"); g.addColorStop(1,"rgba(255,215,0,0)");
+      ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+      for(const p of parts){
+        p.y += p.vy*(mini?.5:1); p.x += Math.sin(p.a)*.8; p.a += p.va;
+        if(p.y > h+12) Object.assign(p, confetto(-12));
+        const s = mini ? p.s*.6 : p.s;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
+        ctx.fillRect(-s/2,-s/4,s,(s/2)*Math.cos(p.a*2)); ctx.restore();
+      }
+    }
+  };
+  const scene = {
+    step(){ if(canvas.offsetParent === null && getComputedStyle(canvas).position !== "fixed") return;
+      if(!resize()) return; t++; (draw[type] || draw.fireworks)(); },
+    stop(){ scenes.delete(scene); }
+  };
+  scenes.add(scene);
+  return scene;
+}
+(function loop(){ scenes.forEach(s => s.step()); requestAnimationFrame(loop); })();
+
+/* ---------- UI helpers ---------- */
+let toastTimer;
+function toast(text){
+  const el = $("toast"), dialogs = document.querySelectorAll("dialog[open]");
+  (dialogs.length ? dialogs[dialogs.length-1] : document.body).appendChild(el);
+  el.textContent = text; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+const openDlg = d => { if(!d.open) d.showModal(); };
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => {
+  if(e.target.closest("[data-close]")) d.close();
+  else if(e.target === d && d.id !== "createDlg") d.close();
+}));
+document.querySelectorAll("[data-eye]").forEach(b => b.addEventListener("click", () => {
+  const i = $(b.dataset.eye); i.type = i.type === "password" ? "text" : "password"; i.focus();
+}));
+
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); toast("Link copied ✔"); return; }catch{}
+  const a = document.createElement("textarea"); a.value = text; a.style.cssText = "position:fixed;opacity:0";
+  const host = document.querySelector("dialog[open]") || document.body;
+  host.appendChild(a); a.select();
+  let ok = false; try{ ok = document.execCommand("copy"); }catch{}
+  a.remove();
+  ok ? toast("Link copied ✔") : prompt("Copy this link:", text);
+}
+async function share(link){
+  const data = {title:"New Year 2027 wish", text:"A New Year 2027 wish for you 🎆 Ask me for the password!", url:link};
+  if(navigator.share){
+    try{ await navigator.share(data); return; }catch(e){ if(e.name === "AbortError") return; }
+  }
+  $("sWa").href = "https://wa.me/?text=" + encodeURIComponent(data.text + "\n" + link);
+  $("sTg").href = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(data.text);
+  $("sMail").href = "mailto:?subject=" + encodeURIComponent(data.title) + "&body=" + encodeURIComponent(data.text + "\n\n" + link);
+  $("sCopy").onclick = () => copy(link);
+  openDlg($("shareDlg"));
+}
+const buildLink = token => location.href.split("#")[0] + "#w=" + token;
+
+/* ---------- Template pickers ---------- */
+let chosen = "fireworks", file = null, fileURL = null;
+function tplCard(key, info){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "tpl"; b.dataset.key = key; b.style.setProperty("--acc", info.acc);
+  b.innerHTML = key === "upload" ? '<div class="up">📁</div>' : "<canvas></canvas>";
+  const s = document.createElement("span"); s.textContent = info.name; b.appendChild(s);
+  return b;
+}
+function buildPickers(){
+  for(const [key, info] of Object.entries(TEMPLATES)){
+    const home = tplCard(key, info);
+    home.onclick = () => openCreate(key);
+    $("homeTpls").appendChild(home);
+    createScene(home.querySelector("canvas"), key, true);
+    const form = tplCard(key, info);
+    form.onclick = () => select(key);
+    $("formTpls").appendChild(form);
+    createScene(form.querySelector("canvas"), key, true);
+  }
+  const up = tplCard("upload", {name:"Upload Template", acc:"#06b6d4"});
+  up.onclick = () => { select("upload"); if(!file) $("fFile").click(); };
+  $("formTpls").appendChild(up);
+  select(chosen);
+}
+function select(key){
+  chosen = key;
+  $("formTpls").querySelectorAll(".tpl").forEach(b => b.setAttribute("aria-pressed", b.dataset.key === key));
+  $("uploadBox").hidden = key !== "upload";
+}
+function mediaElement(blobType, url){
+  const el = document.createElement(blobType.startsWith("video/") ? "video" : "img");
+  if(el.tagName === "VIDEO"){ el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.controls = true; }
+  else el.alt = "Uploaded wish template";
+  el.src = url; return el;
+}
+function clearFile(){
+  if(fileURL) URL.revokeObjectURL(fileURL);
+  file = fileURL = null; $("previewBox").innerHTML = ""; $("fFile").value = "";
+}
+$("changeFile").onclick = () => $("fFile").click();
+$("fFile").onchange = () => {
+  const f = $("fFile").files[0];
+  if(!f) return;
+  $("createErr").textContent = "";
+  if(!/^(image|video)\//.test(f.type)) return $("createErr").textContent = "Please choose an image or video file.";
+  if(f.size > MAX_FILE) return $("createErr").textContent = "That file is over 50 MB. Please choose a smaller one.";
+  clearFile(); file = f; fileURL = URL.createObjectURL(f);
+  const el = mediaElement(f.type, fileURL); el.id = "preview";
+  el.onerror = () => { clearFile(); $("createErr").textContent = "This browser can't play that file. Try MP4, WebM, JPG or PNG."; };
+  $("previewBox").appendChild(el);
+};
+
+/* ---------- Create ---------- */
+let lastWish = null;
+function openCreate(key){
+  resetForm(); if(key) select(key);
+  openDlg($("createDlg"));
+}
+function resetForm(){
+  $("createForm").reset(); clearFile(); select("fireworks");
+  $("createForm").hidden = false; $("result").hidden = true;
+  $("createErr").textContent = ""; $("count").textContent = "0 / 1000"; $("fPass").type = "password";
+}
+$("createNew").onclick = () => openCreate();
+$("againBtn").onclick = resetForm;
+$("createDlg").addEventListener("close", clearFile);
+$("fMsg").oninput = () => $("count").textContent = $("fMsg").value.length + " / 1000";
+
+$("createForm").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("fName").value.trim(), pass = $("fPass").value, msg = $("fMsg").value.trim();
+  const err = t => $("createErr").textContent = t;
+  if(!name) return err("Please enter your name.");
+  if([...pass].length < 4) return err("Password needs at least 4 characters.");
+  if(chosen === "upload" && !file) return err("Choose a video or image, or pick an animated template.");
+  if(!secure()) return err("Encryption needs HTTPS. Open this page on GitHub Pages (https://) or localhost.");
+  err(""); $("createSubmit").disabled = true; $("createSubmit").textContent = "Creating…";
+  try{
+    const data = {n:name, t:chosen}; if(msg) data.m = msg;
+    let stored = true;
+    if(chosen === "upload"){
+      data.mid = toB64(rand(9));
+      stored = await saveMedia(data.mid, file);
+    }
+    const token = await seal(data, pass);
+    lastWish = {id:toB64(rand(9)), token, name, msg, tpl:chosen, mid:data.mid || null, at:Date.now()};
+    showResult(buildLink(token), stored);
+  }catch(ex){ console.error(ex); err("Something went wrong while creating the wish. Please try again."); }
+  finally{ $("createSubmit").disabled = false; $("createSubmit").textContent = "Create"; }
+};
+function showResult(link, stored){
+  $("createForm").hidden = true; $("result").hidden = false;
+  $("linkBox").textContent = link;
+  const saved = session() && addHistory(lastWish);
+  $("savedNote").textContent = saved ? "Saved to your History." :
+    session() ? "Could not save to History (browser storage is full or blocked)." : "Log in (👤) to save this wish to your History.";
+  const warns = [];
+  if(location.protocol === "file:" || /^(localhost|127\.)/.test(location.hostname))
+    warns.push("This link points to your own computer. Publish index.html (for example on GitHub Pages) and create the wish there before sharing.");
+  if(chosen === "upload") warns.push("Your uploaded file is local-only. Other devices will see an animated template with your name and message. Cloud storage is needed to send the file itself.");
+  if(!stored) warns.push("The browser could not keep your upload, so it will disappear when you reload this page.");
+  if(link.length > 2000) warns.push(`This link is long (${link.length} characters). Some apps cut long links, so send it as one piece or shorten your message.`);
+  $("warnings").replaceChildren(...warns.map(t => { const p = document.createElement("p"); p.className = "note"; p.textContent = "⚠️ " + t; return p; }));
+  $("copyBtn").onclick = () => copy(link);
+  $("shareBtn").onclick = () => share(link);
+  $("openBtn").onclick = () => { const t = link.split("#")[1]; $("createDlg").close(); location.hash = t; };
+}
+
+/* ---------- Demo auth and history ---------- */
+const session = () => store.get("w27_session", null);
+const historyKey = () => "w27_history_" + session();
+const getHistory = () => store.get(historyKey(), []);
+function addHistory(w){
+  const list = getHistory().filter(x => x.id !== w.id);
+  return store.set(historyKey(), [w, ...list].slice(0,100));
+}
+function refreshAuth(){
+  const me = session();
+  $("historyBtn").hidden = !me;
+  $("profileBtn").textContent = me ? [...me][0].toUpperCase() : "👤";
+  $("authForm").hidden = !!me; $("account").hidden = !me;
+  $("authTitle").textContent = me ? "Your profile" : "Sign up / Log in";
+  $("who").textContent = me || "";
+}
+$("profileBtn").onclick = () => { refreshAuth(); $("authErr").textContent = ""; openDlg($("authDlg")); };
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+  const signup = e.submitter && e.submitter.value === "signup";
+  const email = $("aEmail").value.trim().toLowerCase(), pass = $("aPass").value;
+  const err = t => $("authErr").textContent = t;
+  if(!/^\S+@\S+\.\S+$/.test(email)) return err("Enter a valid email address.");
+  if(pass.length < 6) return err("Password needs at least 6 characters.");
+  if(!secure()) return err("Sign-in needs HTTPS or localhost.");
+  const users = store.get("w27_users", {}), user = Object.hasOwn(users, email) ? users[email] : null;
+  if(signup){
+    if(user) return err("This email already has an account here. Please log in.");
+    const salt = rand(16);
+    users[email] = {salt:toB64(salt), hash:await hashPass(pass, salt)};
+    if(!store.set("w27_users", users)) toast("Storage is blocked: this account lasts only until you close the page.");
+  }else if(!user || await hashPass(pass, fromB64(user.salt)) !== user.hash){
+    return err("Wrong email or password. New here? Tap Sign up.");
+  }
+  store.set("w27_session", email);
+  $("authForm").reset(); err(""); refreshAuth(); $("authDlg").close();
+  toast(signup ? "Account created 🎉" : "Welcome back!");
+};
+$("logoutBtn").onclick = () => { store.del("w27_session"); refreshAuth(); $("authDlg").close(); toast("Logged out"); };
+function openHistory(){
+  const list = getHistory(), box = $("historyList");
+  box.replaceChildren();
+  if(!list.length) box.innerHTML = '<p class="hint">No wishes yet. Tap “Create New +” while logged in.</p>';
+  for(const w of list){
+    const info = TEMPLATES[w.tpl] || {name:"Uploaded template", acc:"#06b6d4"};
+    const item = document.createElement("article"); item.className = "item"; item.style.setProperty("--acc", info.acc);
+    const title = document.createElement("b"); title.textContent = "From " + w.name;
+    const meta = document.createElement("p"); meta.textContent = info.name + " · " + new Date(w.at).toLocaleString();
+    const msg = document.createElement("p"); msg.textContent = w.msg.length > 90 ? [...w.msg].slice(0,90).join("") + "…" : w.msg;
+    const row = document.createElement("div"); row.className = "row";
+    const link = buildLink(w.token);
+    const add = (label, fn) => { const b = document.createElement("button"); b.className = "btn small"; b.textContent = label; b.onclick = fn; row.appendChild(b); };
+    add("Reopen", () => { $("historyDlg").close(); location.hash = "w=" + w.token; });
+    add("Copy link", () => copy(link));
+    add("Share again", () => share(link));
+    add("Delete", () => {
+      if(!confirm("Remove this wish from your history? Links already sent will still work.")) return;
+      store.set(historyKey(), getHistory().filter(x => x.id !== w.id)); openHistory();
+    });
+    item.append(title, meta, msg, row); box.appendChild(item);
+  }
+  openDlg($("historyDlg"));
+}
+$("historyBtn").onclick = openHistory;
+$("accHistory").onclick = () => { $("authDlg").close(); openHistory(); };
+
+/* ---------- Password gate ---------- */
+let token = null, stageScene = null, wishURL = null, routeId = 0;
+const graphemes = s => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter("bn", {granularity:"grapheme"}).segment(s)].map(x => x.segment) : [...s];
+
+function dropLetters(text){
+  const box = $("gPass").getBoundingClientRect();
+  const chars = graphemes(text).slice(0,40);
+  const gap = Math.min(26, (box.width - 20) / chars.length);
+  const start = box.left + box.width/2 - gap*chars.length/2;
+  const palette = ["#ffd76a","#ff7ac6","#8be9ff","#a7f3d0"];
+  const letters = chars.map((ch,i) => {
+    const el = document.createElement("span"); el.className = "falling"; el.textContent = ch; el.style.color = palette[i%4];
+    document.body.appendChild(el);
+    return {el, x:start+i*gap, y:box.top, vx:R(-2.5,2.5), vy:R(-7,-2), a:0, va:R(-9,9), bounced:0};
+  });
+  return new Promise(done => {
+    let frames = 0;
+    (function fall(){
+      frames++;
+      for(const p of letters){
+        p.vy += .55; p.x += p.vx; p.y += p.vy; p.a += p.va;
+        if(p.y > innerHeight-48 && p.bounced < 2){ p.y = innerHeight-48; p.vy *= -.45; p.bounced++; }
+        p.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.a}deg)`;
+        p.el.style.opacity = frames > 80 ? Math.max(0, 1-(frames-80)/30) : 1;
+      }
+      if(frames < 110) requestAnimationFrame(fall);
+      else { letters.forEach(p => p.el.remove()); done(); }
+    })();
+  });
+}
+$("gateForm").onsubmit = async e => {
+  e.preventDefault();
+  const input = $("gPass"), pass = input.value, mine = routeId;
+  if($("unlockBtn").disabled) return;
+  if(!pass){ $("gateErr").textContent = "Type the password first."; return; }
+  if(!secure()){ $("gateErr").textContent = "Please open this link over HTTPS in an up-to-date browser."; return; }
+  $("unlockBtn").disabled = true; $("gateErr").textContent = "";
+  try{
+    const data = await unseal(token, pass);
+    if(mine === routeId) await showWish(data);
+  }catch{
+    if(mine === routeId){
+      const form = $("gateForm");
+      form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
+      if(navigator.vibrate) navigator.vibrate(200);
+      input.value = "";
+      $("gateErr").textContent = "Wrong password. Try again!";
+      await dropLetters(pass);
+      input.focus();
+    }
+  }
+  $("unlockBtn").disabled = false;
+};
+
+/* ---------- Wish page ---------- */
+async function showWish(data){
+  const mine = routeId;
+  let media = null;
+  if(data.t === "upload" && data.mid) media = await loadMedia(data.mid);
+  if(mine !== routeId) return;
+  stopStage();
+  $("gate").hidden = true; $("wish").hidden = false; $("wish").scrollTop = 0;
+  $("sentBy").textContent = "Sent by " + data.n;
+  $("msg").hidden = !data.m; $("msg").textContent = data.m || "";
+  $("media").hidden = true; $("media").replaceChildren(); $("mediaNote").hidden = true; $("soundBtn").hidden = true;
+  const missing = () => {
+    $("media").hidden = true; $("soundBtn").hidden = true;
+    $("mediaNote").hidden = false;
+    $("mediaNote").textContent = "The sender's uploaded video or image is stored only on their device, so here is an animated celebration instead.";
+  };
+  if(data.t === "upload"){
+    if(media){
+      wishURL = URL.createObjectURL(media);
+      const el = mediaElement(media.type, wishURL);
+      el.onerror = missing;
+      $("media").appendChild(el); $("media").hidden = false;
+      if(el.tagName === "VIDEO"){
+        el.play().catch(() => {});
+        $("soundBtn").hidden = false; $("soundBtn").textContent = "🔊 Sound on";
+        el.onvolumechange = () => $("soundBtn").textContent = el.muted ? "🔊 Sound on" : "🔇 Mute";
+        $("soundBtn").onclick = () => { el.muted = !el.muted; el.play().catch(() => {}); };
+      }
+    }else missing();
+  }
+  stageScene = createScene($("wishCanvas"), TEMPLATES[data.t] ? data.t : "fireworks", false);
+}
+
+/* ---------- Routing ---------- */
+function stopStage(){
+  if(stageScene){ stageScene.stop(); stageScene = null; }
+  const v = $("media").querySelector("video"); if(v) v.pause();
+  $("media").replaceChildren();
+  if(wishURL){ URL.revokeObjectURL(wishURL); wishURL = null; }
+}
+function route(){
+  routeId++;
+  stopStage();
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  document.querySelectorAll(".falling").forEach(el => el.remove());
+  $("home").hidden = $("gate").hidden = $("wish").hidden = true;
+  $("msg").textContent = ""; $("sentBy").textContent = "";
+  $("unlockBtn").disabled = false;
+  if(location.hash.startsWith("#w=")){
+    token = location.hash.slice(3);
+    $("gate").hidden = false; $("gateForm").reset(); $("gPass").type = "password";
+    const ok = validToken(token);
+    $("gateErr").textContent = ok ? "" : "This link is incomplete or damaged. Ask the sender to share it again.";
+    $("unlockBtn").disabled = !ok;
+    stageScene = createScene($("gateCanvas"), "starlight", false);
+    if(ok) $("gPass").focus();
+  }else{
+    token = null; $("home").hidden = false; refreshAuth();
+  }
+}
+addEventListener("hashchange", route);
+buildPickers();
+route();
+</script>
+</body>
+</html>
