@@ -144,7 +144,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px 
       <input type="password" id="fPass" maxlength="40" autocomplete="off" placeholder="Secret keyword">
       <button type="button" class="icon-btn" data-eye="fPass" aria-label="Show or hide password">👁</button>
     </div>
-    <p class="hint">At least 4 characters. It is case-sensitive. Tell it to your friend separately.</p>
+    <p class="hint">Any length. It is case-sensitive; longer is harder to guess. Tell it to your friend separately.</p>
     <label for="fMsg">Any message from you <span class="hint">(optional)</span></label>
     <textarea id="fMsg" maxlength="1000" placeholder="নতুন বছর খুব ভালো কাটুক!"></textarea>
     <p class="hint" id="count">0 / 1000</p>
@@ -244,7 +244,6 @@ input:focus,textarea:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px 
       <p class="note" id="mediaNote" hidden></p>
     </div>
     <div class="foot">
-      <button class="btn small" id="soundBtn" hidden>🔊 Sound on</button>
       <a class="btn small" href="#">Create your own wish +</a>
     </div>
   </div>
@@ -319,6 +318,177 @@ function validToken(t){ try{ const u = fromB64(t); return u.length > 45 && u[0] 
 async function hashPass(pass, salt){
   return toB64(new Uint8Array(await crypto.subtle.deriveBits(kdf(salt), await baseKey(pass), 256)));
 }
+
+/* ---------- Sound (Web Audio synthesis, no audio files) ---------- */
+const Sound = (() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, master = null, noise = null, track = null;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.random() * a.length | 0];
+  const hz = midi => 440 * Math.pow(2, (midi - 69) / 12);
+
+  function init(){
+    if(ctx || !AC) return !!ctx;
+    try{
+      // iPhone: treat as media playback, so the volume buttons control it
+      try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch{}
+      ctx = new AC();
+      master = ctx.createDynamicsCompressor();
+      master.threshold.value = -14; master.ratio.value = 6;
+      master.connect(ctx.destination);
+      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = noise.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i] = Math.random()*2 - 1;
+    }catch{ ctx = null; }
+    return !!ctx;
+  }
+  function unlock(){
+    if(!init()) return;
+    if(ctx.state !== "running" && !document.hidden) ctx.resume().catch(() => {});
+  }
+  function envelope(out, t, peak, attack, length){
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(.0001, t + length);
+    g.connect(out); return g;
+  }
+  function tone(out, t, freq, o = {}){
+    const {type="sine", peak=.1, attack=.01, length=.5, to=0, detune=0} = o;
+    const osc = ctx.createOscillator();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t); osc.detune.value = detune;
+    if(to) osc.frequency.exponentialRampToValueAtTime(to, t + length);
+    osc.connect(envelope(out, t, peak, attack, length));
+    osc.start(t); osc.stop(t + length + .05);
+  }
+  function burst(out, t, o){
+    const {filter="bandpass", freq=1000, q=1, peak=.2, attack=.002, length=.1} = o;
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+    src.buffer = noise; f.type = filter; f.frequency.value = freq; f.Q.value = q;
+    src.connect(f); f.connect(envelope(out, t, peak, attack, length));
+    src.start(t, rnd(0, 1)); src.stop(t + length + .05);
+  }
+
+  /* Each theme schedules one step at time t and returns the seconds until the next */
+  const themes = {
+    fireworks(out, t, i){
+      if(i % 3 === 0) tone(out, t, rnd(500,800), {to:rnd(1600,2300), peak:.04, attack:.2, length:.55});
+      const b = t + .55;
+      tone(out, b, rnd(95,130), {to:35, peak:.55, length:.9});                         // deep boom
+      burst(out, b, {filter:"lowpass", freq:rnd(350,650), peak:.7, length:1.1});       // boom body
+      burst(out, b, {freq:rnd(1200,2200), peak:.35, length:.14});                      // crack
+      for(let n=0;n<7;n++) burst(out, b + rnd(.05,.5), {freq:rnd(700,3000), q:2, peak:rnd(.12,.35), length:rnd(.03,.08)}); // pops
+      for(let n=0;n<45;n++) burst(out, b + .2 + rnd(0,1.3), {filter:"highpass", freq:rnd(2500,6000), peak:rnd(.03,.2), length:rnd(.008,.025)}); // crackle
+      return rnd(.9, 1.7);
+    },
+    confetti(out, t, i){
+      const chords = [[60,64,67,72],[55,59,62,67],[57,60,64,69],[53,57,60,65]];
+      const step = i % 8, c = chords[Math.floor(i/8) % 4];
+      tone(out, t, hz(c[[0,1,2,3,2,1,2,3][step]] + 12), {type:"triangle", peak:.16, length:.32});
+      if(step % 2 === 0) tone(out, t, hz(c[0] - 12), {type:"triangle", peak:.18, length:.3});
+      if(step % 4 === 0) tone(out, t, 140, {to:50, peak:.3, length:.16});
+      burst(out, t, {filter:"highpass", freq:7000, peak:step % 2 ? .09 : .04, length:.05});
+      if(step === 0) [24,28,31].forEach((n,k) => tone(out, t + k*.06, hz(c[0] + n), {peak:.05, length:.9}));
+      return .23;
+    },
+    starlight(out, t, i){
+      const chords = [[53,57,60,64],[57,60,64,67],[50,53,57,60],[48,52,55,59]];
+      chords[i % 4].forEach(n => [-6,6].forEach(detune =>
+        tone(out, t, hz(n), {type:"triangle", detune, peak:.04, attack:1.4, length:5.4})));
+      tone(out, t, hz(chords[i % 4][0] - 12), {peak:.09, attack:1, length:5});
+      for(let n=0;n<4;n++){
+        const at = t + n + rnd(0,.3), f = hz(pick([72,76,79,81,84,88]));
+        tone(out, at, f, {peak:.08, length:2});
+        tone(out, at, f * 2.76, {peak:.012, length:.7});
+      }
+      return 4.2;
+    },
+    aurora(out, t, i){
+      const root = [45,41,48,43][i % 4];
+      [0,7,12,16,19].forEach((n,k) => tone(out, t, hz(root + n), {type:k<2 ? "triangle" : "sine", detune:rnd(-8,8), peak:.06, attack:2.2, length:7.5}));
+      burst(out, t, {freq:rnd(600,1600), q:6, peak:.09, attack:2.5, length:6});        // polar wind
+      for(let n=0;n<5;n++){
+        const at = t + rnd(.3,5), f = hz(pick([81,83,88,90,93]));
+        [0,1,2,3].forEach(e => tone(out, at + e*.38, f, {peak:.06 / (e*1.6 + 1), attack:.08, length:1.1})); // echoes
+      }
+      return 5.6;
+    },
+    festive(out, t, i){
+      const tune = [72,76,79,76,81,79,76,74, 72,74,76,79,84,81,79,0];
+      const n = tune[i % tune.length];
+      if(n){ tone(out, t, hz(n), {peak:.18, length:.55}); tone(out, t, hz(n)*4, {peak:.025, length:.12}); }
+      if(i % 4 === 0) [48,55,64].forEach(m => tone(out, t, hz(m), {type:"triangle", peak:.06, attack:.05, length:1.3}));
+      if(i % 2 === 0) [0,.025,.05].forEach(d => burst(out, t + d, {freq:8500, q:4, peak:.12, length:.07})); // jingle
+      return .3;
+    }
+  };
+
+  function stop(fade = .4){
+    const old = track; if(!old) return;
+    track = null; clearInterval(old.timer);
+    const now = ctx.currentTime, g = old.bus.gain;
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + fade);
+    setTimeout(() => old.bus.disconnect(), fade*1000 + 100);
+  }
+  function play(name){
+    if(!themes[name]) name = "festive";
+    if(!init() || (track && track.name === name)) return;
+    stop(); unlock();
+    const bus = ctx.createGain(), now = ctx.currentTime;
+    bus.gain.setValueAtTime(0, now); bus.gain.linearRampToValueAtTime(1, now + .4);
+    bus.connect(master);
+    let next = now + .05, i = 0;
+    const tick = () => {
+      if(next < ctx.currentTime) next = ctx.currentTime + .05;
+      while(next < ctx.currentTime + .3) next += themes[name](bus, next, i++);
+    };
+    track = {name, bus, timer:setInterval(tick, 100)};
+    tick();
+  }
+  function sleep(){ if(ctx) ctx.suspend().catch(() => {}); }
+  return {play, stop, unlock, sleep};
+})();
+
+/* Uploaded videos: use their own audio if they have any, else the festive loop */
+async function hasAudio(blob){
+  try{
+    const C = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const data = await blob.arrayBuffer();
+    const buf = await new Promise((ok, no) => { const p = new C(1,1,44100).decodeAudioData(data, ok, no); if(p) p.catch(no); });
+    for(let c=0;c<buf.numberOfChannels;c++){
+      const d = buf.getChannelData(c);
+      for(let i=0;i<d.length;i+=97) if(Math.abs(d[i]) > .002) return true;
+    }
+  }catch{}
+  return false;
+}
+async function mediaSound(el, blob, stillActive){
+  const own = el.tagName === "VIDEO" && await hasAudio(blob);
+  if(!stillActive()) return;
+  if(!own){ Sound.play("festive"); if(el.play) el.play().catch(() => {}); return; }
+  Sound.stop();
+  el.muted = false;
+  try{ await el.play(); }
+  catch{
+    if(!stillActive()) return;
+    el.muted = true; el.play().catch(() => {}); Sound.play("festive");
+    // the browser wants one more tap before it allows the video's own sound
+    addEventListener("click", () => { if(stillActive()) mediaSound(el, blob, stillActive); }, {once:true});
+  }
+}
+
+/* Unlock audio on any interaction */
+["pointerdown","touchend","keydown","click"].forEach(type => addEventListener(type, () => {
+  Sound.unlock();
+  document.querySelectorAll("#media video, #createDlg[open] #uploadBox:not([hidden]) video").forEach(v => { if(v.paused) v.play().catch(() => {}); });
+}, {capture:true, passive:true}));
+
+/* Silence in the background, continue on return */
+function background(){ Sound.sleep(); document.querySelectorAll("video").forEach(v => v.pause()); }
+function foreground(){ Sound.unlock(); document.querySelectorAll("#media video, #createDlg[open] #uploadBox:not([hidden]) video").forEach(v => v.play().catch(() => {})); }
+document.addEventListener("visibilitychange", () => document.hidden ? background() : foreground());
+addEventListener("pagehide", () => { background(); });
+addEventListener("pageshow", e => { if(e.persisted) foreground(); });
 
 /* ---------- Canvas templates ---------- */
 const scenes = new Set();
@@ -489,12 +659,12 @@ function buildPickers(){
     $("homeTpls").appendChild(home);
     createScene(home.querySelector("canvas"), key, true);
     const form = tplCard(key, info);
-    form.onclick = () => select(key);
+    form.onclick = () => { select(key); formSound(); };
     $("formTpls").appendChild(form);
     createScene(form.querySelector("canvas"), key, true);
   }
   const up = tplCard("upload", {name:"Upload Template", acc:"#06b6d4"});
-  up.onclick = () => { select("upload"); if(!file) $("fFile").click(); };
+  up.onclick = () => { select("upload"); formSound(); if(!file) $("fFile").click(); };
   $("formTpls").appendChild(up);
   select(chosen);
 }
@@ -502,10 +672,17 @@ function select(key){
   chosen = key;
   $("formTpls").querySelectorAll(".tpl").forEach(b => b.setAttribute("aria-pressed", b.dataset.key === key));
   $("uploadBox").hidden = key !== "upload";
+  if(key !== "upload") $("previewBox").querySelector("video")?.pause();
+}
+function formSound(){
+  if(chosen !== "upload") return Sound.play(chosen);
+  const el = $("preview"), f = file;
+  if(!el) return Sound.play("festive");
+  mediaSound(el, f, () => el.isConnected && chosen === "upload" && $("createDlg").open);
 }
 function mediaElement(blobType, url){
   const el = document.createElement(blobType.startsWith("video/") ? "video" : "img");
-  if(el.tagName === "VIDEO"){ el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.controls = true; }
+  if(el.tagName === "VIDEO"){ el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.disablePictureInPicture = true; }
   else el.alt = "Uploaded wish template";
   el.src = url; return el;
 }
@@ -524,6 +701,7 @@ $("fFile").onchange = () => {
   const el = mediaElement(f.type, fileURL); el.id = "preview";
   el.onerror = () => { clearFile(); $("createErr").textContent = "This browser can't play that file. Try MP4, WebM, JPG or PNG."; };
   $("previewBox").appendChild(el);
+  formSound();
 };
 
 /* ---------- Create ---------- */
@@ -531,6 +709,7 @@ let lastWish = null;
 function openCreate(key){
   resetForm(); if(key) select(key);
   openDlg($("createDlg"));
+  formSound();
 }
 function resetForm(){
   $("createForm").reset(); clearFile(); select("fireworks");
@@ -538,8 +717,12 @@ function resetForm(){
   $("createErr").textContent = ""; $("count").textContent = "0 / 1000"; $("fPass").type = "password";
 }
 $("createNew").onclick = () => openCreate();
-$("againBtn").onclick = resetForm;
-$("createDlg").addEventListener("close", clearFile);
+$("againBtn").onclick = () => { resetForm(); formSound(); };
+$("createDlg").addEventListener("close", () => {
+  if($("createDlg").open) return;
+  clearFile();
+  if($("wish").hidden) Sound.stop();
+});
 $("fMsg").oninput = () => $("count").textContent = $("fMsg").value.length + " / 1000";
 
 $("createForm").onsubmit = async e => {
@@ -547,7 +730,7 @@ $("createForm").onsubmit = async e => {
   const name = $("fName").value.trim(), pass = $("fPass").value, msg = $("fMsg").value.trim();
   const err = t => $("createErr").textContent = t;
   if(!name) return err("Please enter your name.");
-  if([...pass].length < 4) return err("Password needs at least 4 characters.");
+  if(!pass) return err("Please enter a password.");
   if(chosen === "upload" && !file) return err("Choose a video or image, or pick an animated template.");
   if(!secure()) return err("Encryption needs HTTPS. Open this page on GitHub Pages (https://) or localhost.");
   err(""); $("createSubmit").disabled = true; $("createSubmit").textContent = "Creating…";
@@ -605,7 +788,7 @@ $("authForm").onsubmit = async e => {
   const email = $("aEmail").value.trim().toLowerCase(), pass = $("aPass").value;
   const err = t => $("authErr").textContent = t;
   if(!/^\S+@\S+\.\S+$/.test(email)) return err("Enter a valid email address.");
-  if(pass.length < 6) return err("Password needs at least 6 characters.");
+  if(!pass) return err("Please enter a password.");
   if(!secure()) return err("Sign-in needs HTTPS or localhost.");
   const users = store.get("w27_users", {}), user = Object.hasOwn(users, email) ? users[email] : null;
   if(signup){
@@ -712,9 +895,9 @@ async function showWish(data){
   $("gate").hidden = true; $("wish").hidden = false; $("wish").scrollTop = 0;
   $("sentBy").textContent = "Sent by " + data.n;
   $("msg").hidden = !data.m; $("msg").textContent = data.m || "";
-  $("media").hidden = true; $("media").replaceChildren(); $("mediaNote").hidden = true; $("soundBtn").hidden = true;
+  $("media").hidden = true; $("media").replaceChildren(); $("mediaNote").hidden = true; 
   const missing = () => {
-    $("media").hidden = true; $("soundBtn").hidden = true;
+    $("media").hidden = true; $("media").replaceChildren(); Sound.play("fireworks");
     $("mediaNote").hidden = false;
     $("mediaNote").textContent = "The sender's uploaded video or image is stored only on their device, so here is an animated celebration instead.";
   };
@@ -724,15 +907,11 @@ async function showWish(data){
       const el = mediaElement(media.type, wishURL);
       el.onerror = missing;
       $("media").appendChild(el); $("media").hidden = false;
-      if(el.tagName === "VIDEO"){
-        el.play().catch(() => {});
-        $("soundBtn").hidden = false; $("soundBtn").textContent = "🔊 Sound on";
-        el.onvolumechange = () => $("soundBtn").textContent = el.muted ? "🔊 Sound on" : "🔇 Mute";
-        $("soundBtn").onclick = () => { el.muted = !el.muted; el.play().catch(() => {}); };
-      }
+      mediaSound(el, media, () => el.isConnected);
     }else missing();
   }
   stageScene = createScene($("wishCanvas"), TEMPLATES[data.t] ? data.t : "fireworks", false);
+  if(data.t !== "upload") Sound.play(TEMPLATES[data.t] ? data.t : "fireworks");
 }
 
 /* ---------- Routing ---------- */
@@ -744,6 +923,7 @@ function stopStage(){
 }
 function route(){
   routeId++;
+  Sound.stop();
   stopStage();
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
   document.querySelectorAll(".falling").forEach(el => el.remove());
