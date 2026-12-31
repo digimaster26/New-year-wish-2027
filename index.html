@@ -82,10 +82,12 @@ input:focus,textarea:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px 
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1640;color:#fff;border-radius:12px;padding:10px 16px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 
+.watermark{position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(5px + env(safe-area-inset-bottom));z-index:60;pointer-events:none;user-select:none;font-size:.62rem;font-weight:700;letter-spacing:.08em;line-height:1;padding:5px 8px;border-radius:999px;background:#1d164099;color:#fff}
+
 /* Gate and wish page */
 .screen{position:fixed;inset:0;overflow:auto;background:#07041a;color:#fff}
 .stage{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.center{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;text-align:center}
+.center{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px 38px;text-align:center}
 .glass{width:min(420px,100%);background:#ffffff17;border:1px solid #ffffff3a;border-radius:26px;padding:26px 20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .glass input[type=password],.glass input[type=text]{text-align:center;font-size:1.25rem}
 .glass .hint{color:#d9d3f5}
@@ -138,13 +140,13 @@ input:focus,textarea:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px 
   <div class="dhead"><h2 id="createTitle">Create your wish</h2><button class="icon-btn" data-close aria-label="Close">✕</button></div>
   <form id="createForm" novalidate>
     <label for="fName">Your name</label>
-    <input type="text" id="fName" maxlength="60" autocomplete="name" placeholder="e.g. রিয়া / Riya">
+    <input type="text" id="fName" maxlength="60" autocomplete="name" placeholder="e.g. Sankha">
     <label for="fPass">Password</label>
     <div class="pw">
       <input type="password" id="fPass" maxlength="40" autocomplete="off" placeholder="Secret keyword">
       <button type="button" class="icon-btn" data-eye="fPass" aria-label="Show or hide password">👁</button>
     </div>
-    <p class="hint">Any length. It is case-sensitive; longer is harder to guess. Tell it to your friend separately.</p>
+    <p class="hint">Tell it to your friend separately.</p>
     <label for="fMsg">Any message from you <span class="hint">(optional)</span></label>
     <textarea id="fMsg" maxlength="1000" placeholder="নতুন বছর খুব ভালো কাটুক!"></textarea>
     <p class="hint" id="count">0 / 1000</p>
@@ -250,6 +252,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px 
 </section>
 
 <div id="toast" role="status"></div>
+<div class="watermark">MADE BY SANKHADIP</div>
 
 <script>
 "use strict";
@@ -302,19 +305,67 @@ const baseKey = pass => crypto.subtle.importKey("raw", enc.encode(pass.normalize
 const kdf = salt => ({name:"PBKDF2", salt, iterations:150000, hash:"SHA-256"});
 const aesKey = async (pass, salt) => crypto.subtle.deriveKey(kdf(salt), await baseKey(pass), {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
 
+/* Compact link format (v2): [2][6-byte salt][encrypted bytes + 12-byte tag].
+   First encrypted byte: template (bits 0-2) and text encoding (bits 3-4). */
+const TPL_IDS = ["fireworks","aurora","starlight","confetti","upload"];
+/* Bengali letters take 3 bytes in UTF-8; this stores them in 1 byte each */
+const EXTRA = {0x964:0x84, 0x200C:0x8D, 0x200D:0x8E};
+function packBengali(text){
+  const out = [];
+  for(const ch of text){
+    const c = ch.codePointAt(0);
+    if(c < 128) out.push(c);
+    else if(EXTRA[c]) out.push(EXTRA[c]);
+    else if(c >= 0x980 && c <= 0x9FF && ![0x984,0x98D,0x98E].includes(c)) out.push(0x80 + c - 0x980);
+    else return null;
+  }
+  return new Uint8Array(out);
+}
+function unpackBengali(bytes){
+  const back = {0x84:0x964, 0x8D:0x200C, 0x8E:0x200D};
+  return Array.from(bytes, b => String.fromCharCode(b < 128 ? b : back[b] || 0x980 + b - 0x80)).join("");
+}
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function derive(pass, salt){
+  const bits = new Uint8Array(await crypto.subtle.deriveBits(kdf(salt), await baseKey(pass), 352));
+  const key = await crypto.subtle.importKey("raw", bits.slice(0,32), "AES-GCM", false, ["encrypt","decrypt"]);
+  return {key, params:{name:"AES-GCM", iv:bits.slice(32), tagLength:96}};
+}
 async function seal(data, pass){
-  const salt = rand(16), iv = rand(12);
-  const cipher = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, await aesKey(pass, salt), enc.encode(JSON.stringify(data))));
-  const out = new Uint8Array(29 + cipher.length);
-  out[0] = 1; out.set(salt, 1); out.set(iv, 17); out.set(cipher, 29);
+  const fields = [data.n, data.m || "", data.mid || ""];
+  while(fields.length > 1 && !fields[fields.length-1]) fields.pop();
+  const text = fields.join("\u0000");
+  let body = enc.encode(text), mode = 0;
+  const packed = packBengali(text);
+  if(packed && packed.length < body.length){ body = packed; mode = 1; }
+  if(window.CompressionStream && body.length > 120){
+    try{
+      const small = await pipe(enc.encode(text), new CompressionStream("deflate-raw"));
+      if(small.length < body.length * .9){ body = small; mode = 2; }
+    }catch{}
+  }
+  const plain = new Uint8Array(1 + body.length);
+  plain[0] = TPL_IDS.indexOf(data.t) | mode << 3; plain.set(body, 1);
+  const salt = rand(6), {key, params} = await derive(pass, salt);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt(params, key, plain));
+  const out = new Uint8Array(7 + cipher.length);
+  out[0] = 2; out.set(salt, 1); out.set(cipher, 7);
   return toB64(out);
 }
 async function unseal(token, pass){
   const u = fromB64(token);
-  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:u.slice(17,29)}, await aesKey(pass, u.slice(1,17)), u.slice(29));
-  return JSON.parse(dec.decode(plain));
+  if(u[0] === 1){ // links made with the earlier, longer format
+    const old = await crypto.subtle.decrypt({name:"AES-GCM", iv:u.slice(17,29)}, await aesKey(pass, u.slice(1,17)), u.slice(29));
+    return JSON.parse(dec.decode(old));
+  }
+  const {key, params} = await derive(pass, u.slice(1,7));
+  const plain = new Uint8Array(await crypto.subtle.decrypt(params, key, u.slice(7)));
+  const mode = plain[0] >> 3, body = plain.slice(1);
+  const text = mode === 1 ? unpackBengali(body) : dec.decode(mode === 2 ? await pipe(body, new DecompressionStream("deflate-raw")) : body);
+  const [n, m, mid] = text.split("\u0000");
+  return {n, t:TPL_IDS[plain[0] & 7], m, mid};
 }
-function validToken(t){ try{ const u = fromB64(t); return u.length > 45 && u[0] === 1; }catch{ return false; } }
+function validToken(t){ try{ const u = fromB64(t); return (u[0] === 1 && u.length > 45) || (u[0] === 2 && u.length >= 21); }catch{ return false; } }
 async function hashPass(pass, salt){
   return toB64(new Uint8Array(await crypto.subtle.deriveBits(kdf(salt), await baseKey(pass), 256)));
 }
@@ -641,7 +692,9 @@ async function share(link){
   $("sCopy").onclick = () => copy(link);
   openDlg($("shareDlg"));
 }
-const buildLink = token => location.href.split("#")[0] + "#w=" + token;
+/* Shortest form of the page address: no "index.html" or tracking parameters */
+const pageURL = () => location.protocol === "file:" ? location.href.split("#")[0] : location.origin + location.pathname.replace(/index\.html$/, "");
+const buildLink = token => pageURL() + "#w=" + token;
 
 /* ---------- Template pickers ---------- */
 let chosen = "fireworks", file = null, fileURL = null;
